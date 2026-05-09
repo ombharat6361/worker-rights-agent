@@ -150,6 +150,7 @@ Open `ui/index.html` in a browser. The chat interface connects to the agent at `
 | Bengali | "ESI সম্পর্কে আমাকে বলুন" |
 | Tamil | "ESI திட்டத்தில் என்ன சலுகைகள் கிடைக்கும்?" |
 | Odia | "ନ୍ୟୂନତମ ମଜୁରି କ'ଣ?" |
+| Kannada | "ಕರ್ನಾಟಕದಲ್ಲಿ ಕನಿಷ್ಠ ವೇತನ ಎಷ್ಟು?" |
 
 ## EC2 Deployment
 
