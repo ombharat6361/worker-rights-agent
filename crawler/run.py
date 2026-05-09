@@ -1,9 +1,8 @@
 """
-Generates crawler.yml with real credentials from .env and runs the Docker crawler.
+Generates crawler-resolved.yml with real credentials from .env and runs the Docker crawler.
 """
 import os
 import subprocess
-import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -13,7 +12,6 @@ load_dotenv(Path(__file__).parent.parent / ".env")
 ES_URL = os.environ["ES_URL"]
 ES_API_KEY = os.environ["ES_API_KEY"]
 
-# Strip port from URL for the host field
 host = ES_URL.rstrip("/")
 if host.endswith(":443"):
     host = host[:-4]
@@ -36,19 +34,25 @@ domains:
 
   - url: https://labour.gov.in
     seed_urls:
-      - https://labour.gov.in
+      - https://labour.gov.in/code-wages
+      - https://labour.gov.in/employees-provident-fund
+      - https://labour.gov.in/socialsecurity/general-overview
+      - https://labour.gov.in/organizationsofmole/employees-provident-fund-organisation-epfo
+      - https://labour.gov.in/en/statutory-organisations
 
-  - url: https://www.esic.gov.in
+  - url: https://esic.gov.in
     seed_urls:
-      - https://www.esic.gov.in
+      - https://esic.gov.in
+      - https://esic.gov.in/contribution
+      - https://esic.gov.in/information-benefits
 
   - url: https://www.epfo.gov.in
     seed_urls:
       - https://www.epfo.gov.in
 
-  - url: https://bocwwb.karnataka.gov.in
+  - url: https://karbwwb.karnataka.gov.in
     seed_urls:
-      - https://bocwwb.karnataka.gov.in
+      - https://karbwwb.karnataka.gov.in/en
 """
 
 crawler_dir = Path(__file__).parent

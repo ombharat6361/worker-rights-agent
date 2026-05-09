@@ -16,16 +16,22 @@ domains:
 
   - url: https://labour.gov.in
     seed_urls:
-      - https://labour.gov.in
+      - https://labour.gov.in/code-wages
+      - https://labour.gov.in/employees-provident-fund
+      - https://labour.gov.in/socialsecurity/general-overview
+      - https://labour.gov.in/organizationsofmole/employees-provident-fund-organisation-epfo
+      - https://labour.gov.in/en/statutory-organisations
 
-  - url: https://www.esic.gov.in
+  - url: https://esic.gov.in
     seed_urls:
-      - https://www.esic.gov.in
+      - https://esic.gov.in
+      - https://esic.gov.in/contribution
+      - https://esic.gov.in/information-benefits
 
   - url: https://www.epfo.gov.in
     seed_urls:
       - https://www.epfo.gov.in
 
-  - url: https://bocwwb.karnataka.gov.in
+  - url: https://karbwwb.karnataka.gov.in
     seed_urls:
-      - https://bocwwb.karnataka.gov.in
+      - https://karbwwb.karnataka.gov.in/en

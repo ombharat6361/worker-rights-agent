@@ -42,7 +42,8 @@ def run():
     total = 0
     batch = []
 
-    for hit in helpers.scan(es, index=SOURCE, query={"query": {"match_all": {}}}, scroll="10m"):
+    hits = es.search(index=SOURCE, body={"query": {"match_all": {}}, "size": 1000})["hits"]["hits"]
+    for hit in hits:
         src = hit["_source"]
         url = src.get("url", "")
         title = src.get("title", "")

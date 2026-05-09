@@ -6,68 +6,122 @@
   <title>Karnataka Worker Rights Assistant</title>
   <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .chat-bubble-agent { border-radius: 0 16px 16px 16px; }
+    .chat-bubble-user  { border-radius: 16px 0 16px 16px; }
+    #messages::-webkit-scrollbar { width: 4px; }
+    #messages::-webkit-scrollbar-track { background: transparent; }
+    #messages::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 4px; }
+    .prose h2 { font-size: 1rem; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+    .prose h3 { font-size: 0.9rem; font-weight: 600; margin: 0.5rem 0 0.25rem; }
+    .prose p  { margin: 0.25rem 0; }
+    .prose ul { padding-left: 1.25rem; margin: 0.25rem 0; }
+    .prose li { margin: 0.15rem 0; }
+    .prose strong { font-weight: 600; }
+    .prose a  { color: #4f46e5; text-decoration: underline; }
+    .header-gradient { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e40af 100%); }
+    .sidebar-gradient { background: linear-gradient(180deg, #f5f3ff 0%, #eff6ff 100%); }
+    .example-btn:hover { background: linear-gradient(135deg, #ede9fe, #dbeafe); }
+    .user-bubble { background: linear-gradient(135deg, #4f46e5, #2563eb); }
+    .chat-bg { background: radial-gradient(ellipse at top, #ede9fe22 0%, transparent 70%), #f8fafc; }
+  </style>
 </head>
-<body class="bg-gray-100 h-screen flex flex-col md:flex-row overflow-hidden">
+<body class="bg-slate-50 h-screen flex flex-col overflow-hidden">
 
-  <!-- Sidebar -->
-  <aside class="w-full md:w-72 bg-indigo-900 text-white flex flex-col p-5 shrink-0">
-    <h1 class="text-xl font-bold leading-tight mb-1">Karnataka Worker Rights</h1>
-    <p class="text-indigo-300 text-sm mb-6">Ask in your language — Hindi, Bengali, Odia, Tamil, or English</p>
-
-    <p class="text-xs uppercase tracking-widest text-indigo-400 mb-3">Example questions</p>
-    <div class="flex flex-col gap-2" id="examples"></div>
-
-    <div class="mt-auto pt-6 text-xs text-indigo-400">
-      Powered by Elastic · Jina v5 · Claude on Bedrock
-    </div>
-  </aside>
-
-  <!-- Chat area -->
-  <main class="flex-1 flex flex-col overflow-hidden">
-    <!-- Messages -->
-    <div class="flex-1 overflow-y-auto px-4 py-6 space-y-4" id="messages">
-      <div class="flex justify-start">
-        <div class="bg-white rounded-2xl rounded-tl-none shadow px-4 py-3 max-w-xl text-sm text-gray-700">
-          नमस्ते! I can answer questions about your rights as a worker in Karnataka — minimum wage, PF, ESI, BOCW, and complaint mechanisms. Ask me anything in your language.
-        </div>
+  <!-- Top Nav -->
+  <header class="header-gradient px-6 py-3 flex items-center justify-between shrink-0 shadow-lg">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm font-semibold text-white">Karnataka Worker Rights Assistant</h1>
+        <p class="text-xs text-indigo-300">Hindi · Bengali · Odia · Tamil · English</p>
       </div>
     </div>
-
-    <!-- Input -->
-    <div class="bg-white border-t px-4 py-3 flex gap-3 items-end">
-      <textarea
-        id="input"
-        rows="1"
-        placeholder="Type your question… (Hindi, Bengali, Odia, Tamil, English)"
-        class="flex-1 resize-none border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 max-h-32"
-        onInput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"
-        onKeyDown="handleKey(event)"
-      ></textarea>
-      <button
-        onclick="sendMessage()"
-        class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-5 py-2 text-sm font-medium transition shrink-0"
-        id="sendBtn"
-      >Send</button>
+    <div class="flex items-center gap-2 text-xs">
+      <span class="inline-flex items-center gap-1.5 bg-white/10 text-white px-2.5 py-1 rounded-full border border-white/20">
+        <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
+        Live
+      </span>
     </div>
-  </main>
+  </header>
+
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="hidden md:flex w-64 border-r border-indigo-100 flex-col p-4 shrink-0 sidebar-gradient">
+      <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-400 mb-3">Try these</p>
+      <div class="flex flex-col gap-1.5" id="examples"></div>
+
+    </aside>
+
+    <!-- Chat -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <div class="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-5 chat-bg" id="messages">
+
+        <!-- Welcome message -->
+        <div class="flex items-start gap-3">
+          <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5" style="background: linear-gradient(135deg, #4f46e5, #2563eb)">
+            <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+            </svg>
+          </div>
+          <div class="chat-bubble-agent bg-white border border-indigo-100 shadow-sm px-4 py-3 max-w-xl text-sm text-slate-700 leading-relaxed">
+            नमस्ते! I help workers in Karnataka understand their legal rights — minimum wage, PF, ESI, BOCW registration, and complaint mechanisms.<br><br>
+            Ask me anything in <strong>Hindi, Bengali, Odia, Tamil,</strong> or <strong>English</strong>. I'll always cite the official source.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Input bar -->
+      <div class="bg-white border-t border-indigo-100 px-4 md:px-8 py-4">
+        <div class="flex gap-3 items-end max-w-3xl mx-auto">
+          <textarea
+            id="input"
+            rows="1"
+            placeholder="Type your question in any language…"
+            class="flex-1 resize-none bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent max-h-32 transition"
+            onInput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"
+            onKeyDown="handleKey(event)"
+          ></textarea>
+          <button
+            id="sendBtn"
+            onclick="sendMessage()"
+            class="text-white rounded-xl px-5 py-2.5 text-sm font-medium transition shrink-0 flex items-center gap-2 disabled:opacity-50 shadow-md hover:shadow-lg"
+            style="background: linear-gradient(135deg, #4f46e5, #2563eb)"
+          >
+            <span>Send</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
 
   <script>
     const AGENT_URL = "http://localhost:8080/invocations";
 
     const EXAMPLES = [
-      { label: "Minimum wage for construction workers", text: "What is the minimum wage for construction workers in Karnataka?" },
-      { label: "PF के बारे में जानें (Hindi)", text: "मुझे PF के बारे में बताओ" },
-      { label: "ESI সম্পর্কে জানুন (Bengali)", text: "ESI সম্পর্কে আমাকে বলুন" },
-      { label: "BOCW registration (English)", text: "How do I register under BOCW as a construction worker?" },
-      { label: "ESI பயன்கள் (Tamil)", text: "ESI திட்டத்தில் என்ன சலுகைகள் கிடைக்கும்?" },
-      { label: "ନ୍ୟୂନତମ ମଜୁରି (Odia)", text: "ନ୍ୟୂନତମ ମଜୁରି କ'ଣ?" },
+      { label: "Minimum wage — construction workers", text: "What is the minimum wage for construction workers in Karnataka?" },
+      { label: "PF के बारे में जानें", text: "मुझे PF के बारे में बताओ" },
+      { label: "ESI সম্পর্কে জানুন", text: "ESI সম্পর্কে আমাকে বলুন" },
+      { label: "BOCW registration", text: "How do I register under BOCW as a construction worker?" },
+      { label: "ESI பயன்கள்", text: "ESI திட்டத்தில் என்ன சலுகைகள் கிடைக்கும்?" },
+      { label: "ନ୍ୟୂନତମ ମଜୁରି", text: "ନ୍ୟୂନତମ ମଜୁରି କ'ଣ?" },
     ];
 
-    // Render example buttons
     const examplesEl = document.getElementById("examples");
     EXAMPLES.forEach(({ label, text }) => {
       const btn = document.createElement("button");
-      btn.className = "text-left text-xs bg-indigo-800 hover:bg-indigo-700 rounded-lg px-3 py-2 text-indigo-100 transition";
+      btn.className = "example-btn text-left text-xs text-indigo-700 rounded-lg px-3 py-2 transition border border-indigo-100 bg-white/60 hover:border-indigo-300 font-medium shadow-sm";
       btn.textContent = label;
       btn.onclick = () => { document.getElementById("input").value = text; sendMessage(); };
       examplesEl.appendChild(btn);
@@ -77,44 +131,72 @@
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
     }
 
-    function appendMessage(role, html) {
+    function appendUserMessage(text) {
       const container = document.getElementById("messages");
       const wrapper = document.createElement("div");
-      wrapper.className = `flex ${role === "user" ? "justify-end" : "justify-start"}`;
-
-      const bubble = document.createElement("div");
-      bubble.className = role === "user"
-        ? "bg-indigo-600 text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-xl text-sm shadow"
-        : "bg-white text-gray-800 rounded-2xl rounded-tl-none px-4 py-3 max-w-xl text-sm shadow";
-      bubble.innerHTML = html;
-
-      wrapper.appendChild(bubble);
+      wrapper.className = "flex justify-end";
+      wrapper.innerHTML = `
+        <div class="chat-bubble-user user-bubble text-white px-4 py-2.5 max-w-xl text-sm shadow-md leading-relaxed">
+          ${escapeHtml(text)}
+        </div>`;
       container.appendChild(wrapper);
       container.scrollTop = container.scrollHeight;
-      return bubble;
+    }
+
+    function appendAgentBubble(html) {
+      const container = document.getElementById("messages");
+      const wrapper = document.createElement("div");
+      wrapper.className = "flex items-start gap-3";
+      wrapper.innerHTML = `
+        <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5" style="background: linear-gradient(135deg, #4f46e5, #2563eb)">
+          <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+          </svg>
+        </div>
+        <div class="chat-bubble-agent bg-white border border-indigo-100 shadow-sm px-4 py-3 max-w-xl text-sm text-slate-700 leading-relaxed bubble-content">
+          ${html}
+        </div>`;
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+      return wrapper.querySelector(".bubble-content");
     }
 
     function formatResponse(data) {
       let html = `<div class="prose prose-sm max-w-none">${marked.parse(data.response)}</div>`;
 
       if (data.language_detected && data.language_detected !== "English") {
-        html += `<span class="inline-block mt-2 text-xs bg-indigo-100 text-indigo-700 rounded-full px-2 py-0.5">${escapeHtml(data.language_detected)}</span>`;
+        html += `<div class="mt-2">
+          <span class="inline-flex items-center gap-1 text-[11px] bg-purple-50 text-purple-600 border border-purple-100 rounded-full px-2 py-0.5 font-medium">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+            ${escapeHtml(data.language_detected)}
+          </span>
+        </div>`;
       }
 
       if (data.sources && data.sources.length > 0) {
-        html += `<div class="mt-3 pt-3 border-t border-gray-100">
-          <p class="text-xs text-gray-400 mb-1">Sources</p>
-          <ul class="space-y-1">`;
+        html += `<div class="mt-3 pt-3 border-t border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Sources</p>
+          <div class="flex flex-col gap-1">`;
         data.sources.forEach(url => {
-          html += `<li><a href="${escapeHtml(url)}" target="_blank" class="text-xs text-indigo-500 hover:underline break-all">${escapeHtml(url)}</a></li>`;
+          const domain = new URL(url).hostname.replace("www.", "");
+          html += `<a href="${escapeHtml(url)}" target="_blank"
+            class="inline-flex items-center gap-1.5 text-[11px] text-blue-600 hover:text-blue-800 hover:underline truncate max-w-sm">
+            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
+            <span class="font-medium text-slate-500">${escapeHtml(domain)}</span>
+            <span class="text-slate-400 truncate">${escapeHtml(url)}</span>
+          </a>`;
         });
-        html += `</ul></div>`;
+        html += `</div></div>`;
       }
       return html;
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      return String(str)
+        .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     }
 
     async function sendMessage() {
@@ -125,12 +207,17 @@
 
       input.value = "";
       input.style.height = "auto";
-      appendMessage("user", escapeHtml(question));
-
-      // Loading bubble
-      const loadingBubble = appendMessage("agent", `<span class="animate-pulse text-gray-400">Thinking…</span>`);
       sendBtn.disabled = true;
-      sendBtn.classList.add("opacity-50");
+
+      appendUserMessage(question);
+      const bubble = appendAgentBubble(`
+        <div class="flex items-center gap-2 text-slate-400">
+          <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+          <span class="text-sm">Searching official sources…</span>
+        </div>`);
 
       try {
         const res = await fetch(AGENT_URL, {
@@ -139,12 +226,12 @@
           body: JSON.stringify({ prompt: question }),
         });
         const data = await res.json();
-        loadingBubble.innerHTML = formatResponse(data);
+        bubble.innerHTML = formatResponse(data);
       } catch (err) {
-        loadingBubble.innerHTML = `<p class="text-red-500">Could not reach the agent. Make sure it's running on port 8080.</p>`;
+        bubble.innerHTML = `<p class="text-red-500 text-sm">Could not reach the agent. Make sure it's running on port 8080.</p>`;
       } finally {
         sendBtn.disabled = false;
-        sendBtn.classList.remove("opacity-50");
+        document.getElementById("messages").scrollTop = 9999;
       }
     }
   </script>
