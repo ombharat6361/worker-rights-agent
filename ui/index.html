@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karnataka Worker Rights Assistant</title>
+  <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="bg-gray-100 h-screen flex flex-col md:flex-row overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="w-full md:w-72 bg-indigo-900 text-white flex flex-col p-5 shrink-0">
+    <h1 class="text-xl font-bold leading-tight mb-1">Karnataka Worker Rights</h1>
+    <p class="text-indigo-300 text-sm mb-6">Ask in your language — Hindi, Bengali, Odia, Tamil, or English</p>
+
+    <p class="text-xs uppercase tracking-widest text-indigo-400 mb-3">Example questions</p>
+    <div class="flex flex-col gap-2" id="examples"></div>
+
+    <div class="mt-auto pt-6 text-xs text-indigo-400">
+      Powered by Elastic · Jina v5 · Claude on Bedrock
+    </div>
+  </aside>
+
+  <!-- Chat area -->
+  <main class="flex-1 flex flex-col overflow-hidden">
+    <!-- Messages -->
+    <div class="flex-1 overflow-y-auto px-4 py-6 space-y-4" id="messages">
+      <div class="flex justify-start">
+        <div class="bg-white rounded-2xl rounded-tl-none shadow px-4 py-3 max-w-xl text-sm text-gray-700">
+          नमस्ते! I can answer questions about your rights as a worker in Karnataka — minimum wage, PF, ESI, BOCW, and complaint mechanisms. Ask me anything in your language.
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="bg-white border-t px-4 py-3 flex gap-3 items-end">
+      <textarea
+        id="input"
+        rows="1"
+        placeholder="Type your question… (Hindi, Bengali, Odia, Tamil, English)"
+        class="flex-1 resize-none border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 max-h-32"
+        onInput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"
+        onKeyDown="handleKey(event)"
+      ></textarea>
+      <button
+        onclick="sendMessage()"
+        class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-5 py-2 text-sm font-medium transition shrink-0"
+        id="sendBtn"
+      >Send</button>
+    </div>
+  </main>
+
+  <script>
+    const AGENT_URL = "http://localhost:8080/invocations";
+
+    const EXAMPLES = [
+      { label: "Minimum wage for construction workers", text: "What is the minimum wage for construction workers in Karnataka?" },
+      { label: "PF के बारे में जानें (Hindi)", text: "मुझे PF के बारे में बताओ" },
+      { label: "ESI সম্পর্কে জানুন (Bengali)", text: "ESI সম্পর্কে আমাকে বলুন" },
+      { label: "BOCW registration (English)", text: "How do I register under BOCW as a construction worker?" },
+      { label: "ESI பயன்கள் (Tamil)", text: "ESI திட்டத்தில் என்ன சலுகைகள் கிடைக்கும்?" },
+      { label: "ନ୍ୟୂନତମ ମଜୁରି (Odia)", text: "ନ୍ୟୂନତମ ମଜୁରି କ'ଣ?" },
+    ];
+
+    // Render example buttons
+    const examplesEl = document.getElementById("examples");
+    EXAMPLES.forEach(({ label, text }) => {
+      const btn = document.createElement("button");
+      btn.className = "text-left text-xs bg-indigo-800 hover:bg-indigo-700 rounded-lg px-3 py-2 text-indigo-100 transition";
+      btn.textContent = label;
+      btn.onclick = () => { document.getElementById("input").value = text; sendMessage(); };
+      examplesEl.appendChild(btn);
+    });
+
+    function handleKey(e) {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    }
+
+    function appendMessage(role, html) {
+      const container = document.getElementById("messages");
+      const wrapper = document.createElement("div");
+      wrapper.className = `flex ${role === "user" ? "justify-end" : "justify-start"}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = role === "user"
+        ? "bg-indigo-600 text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-xl text-sm shadow"
+        : "bg-white text-gray-800 rounded-2xl rounded-tl-none px-4 py-3 max-w-xl text-sm shadow";
+      bubble.innerHTML = html;
+
+      wrapper.appendChild(bubble);
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+      return bubble;
+    }
+
+    function formatResponse(data) {
+      let html = `<div class="prose prose-sm max-w-none">${marked.parse(data.response)}</div>`;
+
+      if (data.language_detected && data.language_detected !== "English") {
+        html += `<span class="inline-block mt-2 text-xs bg-indigo-100 text-indigo-700 rounded-full px-2 py-0.5">${escapeHtml(data.language_detected)}</span>`;
+      }
+
+      if (data.sources && data.sources.length > 0) {
+        html += `<div class="mt-3 pt-3 border-t border-gray-100">
+          <p class="text-xs text-gray-400 mb-1">Sources</p>
+          <ul class="space-y-1">`;
+        data.sources.forEach(url => {
+          html += `<li><a href="${escapeHtml(url)}" target="_blank" class="text-xs text-indigo-500 hover:underline break-all">${escapeHtml(url)}</a></li>`;
+        });
+        html += `</ul></div>`;
+      }
+      return html;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("input");
+      const sendBtn = document.getElementById("sendBtn");
+      const question = input.value.trim();
+      if (!question) return;
+
+      input.value = "";
+      input.style.height = "auto";
+      appendMessage("user", escapeHtml(question));
+
+      // Loading bubble
+      const loadingBubble = appendMessage("agent", `<span class="animate-pulse text-gray-400">Thinking…</span>`);
+      sendBtn.disabled = true;
+      sendBtn.classList.add("opacity-50");
+
+      try {
+        const res = await fetch(AGENT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: question }),
+        });
+        const data = await res.json();
+        loadingBubble.innerHTML = formatResponse(data);
+      } catch (err) {
+        loadingBubble.innerHTML = `<p class="text-red-500">Could not reach the agent. Make sure it's running on port 8080.</p>`;
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.classList.remove("opacity-50");
+      }
+    }
+  </script>
+</body>
+</html>

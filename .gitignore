@@ -1,0 +1,7 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+crawler/crawler-resolved.yml
+crawler/test-crawl.yml
+.bash*

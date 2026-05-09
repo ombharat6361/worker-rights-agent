@@ -1,0 +1,31 @@
+output_sink: elasticsearch
+output_index: worker-rights-docs
+
+elasticsearch:
+  host: "${ES_URL}"
+  port: 443
+  api_key: "${ES_API_KEY}"
+  pipeline_enabled: false
+
+max_crawl_depth: 2
+
+domains:
+  - url: https://labour.karnataka.gov.in
+    seed_urls:
+      - https://labour.karnataka.gov.in
+
+  - url: https://labour.gov.in
+    seed_urls:
+      - https://labour.gov.in
+
+  - url: https://www.esic.gov.in
+    seed_urls:
+      - https://www.esic.gov.in
+
+  - url: https://www.epfo.gov.in
+    seed_urls:
+      - https://www.epfo.gov.in
+
+  - url: https://bocwwb.karnataka.gov.in
+    seed_urls:
+      - https://bocwwb.karnataka.gov.in

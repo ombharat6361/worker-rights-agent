@@ -1,0 +1,8 @@
+services:
+  crawler:
+    image: docker.elastic.co/integrations/crawler:latest
+    volumes:
+      - .:/config
+    env_file:
+      - ../.env
+    command: jruby bin/crawler crawl /config/crawler.yml

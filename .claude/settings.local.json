@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(pip --version)",
+      "Bash(pip3 --version)",
+      "Bash(python3 -c \"import sys; print\\(sys.version\\)\")",
+      "Bash(where python *)",
+      "Bash(python -m pip --version)",
+      "Bash(python -m pip list)",
+      "WebFetch(domain:api.jina.ai)",
+      "WebFetch(domain:www.elastic.co)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:jina.ai)",
+      "WebFetch(domain:pypi.org)",
+      "WebFetch(domain:labour.karnataka.gov.in)",
+      "Bash(uv sync *)",
+      "PowerShell(Get-Command *)",
+      "PowerShell(pip *)",
+      "PowerShell(python -m pip --version)",
+      "Bash(pip install *)",
+      "Bash(python -m pip install uv)",
+      "Bash(python -m uv sync)",
+      "Bash(python -m uv run python -c ' *)",
+      "Bash(docker --version)",
+      "Bash(docker info *)",
+      "Bash(docker pull *)",
+      "Bash(docker run *)",
+      "Bash(python -c ' *)",
+      "PowerShell(cd \"C:\\\\Users\\\\risha\\\\OneDrive\\\\Desktop\\\\hackathon\\\\crawler\"; docker run -v \"${PWD}:/config\" --env-file \"../.env\" docker.elastic.co/integrations/crawler:latest jruby bin/crawler crawl /config/crawler.yml 2>&1)",
+      "Bash(python -m uv run python crawler/run.py)",
+      "Bash(python -m uv run python ingestion/create_index.py)",
+      "Bash(python -m uv run python ingestion/embed_and_index.py)",
+      "Bash(python *)",
+      "Bash(curl -s http://localhost:8080/ping)",
+      "Bash(curl *)",
+      "Bash(netstat -ano)",
+      "Bash(awk '{print $5}')",
+      "Bash(xargs -r taskkill /PID /F)"
+    ]
+  }
+}
